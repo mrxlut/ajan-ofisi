@@ -5,3 +5,13 @@ data/
 .env
 # Kişisel ayarlar (marka, hesap kimlikleri) depoya girmez
 config.json
+public/vendor/
+# Uygulama klasörü çalışma klasörü olarak seçilirse oluşan kopyalar
+/.claude/
+/CLAUDE.md
+/BENIOKU.md
+/KURULUM.bat
+/kreatif/
+/kriterler/
+/veri/
+/ofis/

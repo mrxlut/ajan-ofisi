@@ -127,9 +127,14 @@ const sunucu = http.createServer(async (req, res) => {
       return dosyaGonder(res, p, req);
     }
     if (yol.startsWith('/vendor/three/')) {
-      const kok = path.join(OFIS, 'node_modules', 'three'); const p = path.join(kok, yol.slice(14));
-      if (!p.startsWith(kok + path.sep) || !/\.js$/.test(p)) { res.writeHead(403); return res.end(); }
-      return dosyaGonder(res, p, req);
+      // Önce public/vendor/three (masaüstü paketi), yoksa node_modules/three (geliştirme)
+      const rel = yol.slice(14);
+      for (const kok of [path.join(PUBLIC, 'vendor', 'three'), path.join(OFIS, 'node_modules', 'three')]) {
+        const p = path.join(kok, rel);
+        if (!p.startsWith(kok + path.sep) || !/\.js$/.test(p)) { res.writeHead(403); return res.end(); }
+        if (fs.existsSync(p)) return dosyaGonder(res, p, req);
+      }
+      res.writeHead(404); return res.end('Yok');
     }
     if (yol === '/md.js') return dosyaGonder(res, path.join(OFIS, 'lib', 'markdown.js'), req);
     const p = path.join(PUBLIC, yol === '/' ? 'index.html' : yol);

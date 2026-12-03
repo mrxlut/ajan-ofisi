@@ -44,8 +44,28 @@ async function isyeriSec() {
   });
   if (response === 2) return null;
   if (response === 0) return varsayilan;
-  const r = await dialog.showOpenDialog({ title: 'Çalışma klasörünü seçin (içinde ofis\\config.json olan klasör)', properties: ['openDirectory', 'createDirectory'] });
-  return r.canceled ? isyeriSec() : r.filePaths[0];
+  const r = await dialog.showOpenDialog({ title: 'Çalışma klasörünü seçin (içinde "ofis" klasörü olan klasör)', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled) return isyeriSec();
+  const secilen = isyeriDuzelt(r.filePaths[0]);
+  if (fs.existsSync(path.join(secilen, 'ofis', 'config.json'))) return secilen;
+  // Mevcut bir ofis değil: boş değilse kullanıcıya sor, yanlış klasöre dosya dökmeyelim
+  const dolu = fs.existsSync(secilen) && fs.readdirSync(secilen).length > 0;
+  if (dolu) {
+    const { response: c } = await dialog.showMessageBox({
+      type: 'warning', title: 'Ajan Ofisi', icon: SIMGE, buttons: ['Başka klasör seç', 'Bu klasöre yeni ofis kur'], defaultId: 0, cancelId: 0,
+      message: 'Bu klasörde kayıtlı bir ofis yok.',
+      detail: `${secilen}\n\nDaha önce kullandığınız ofisi arıyorsanız, içinde "ofis" klasörü bulunan üst klasörü seçin.`,
+    });
+    if (c === 0) return isyeriSec();
+  }
+  return secilen;
+}
+
+// "ofis" klasörünün kendisi seçildiyse üst klasörü kullan
+function isyeriDuzelt(k) {
+  if (!fs.existsSync(path.join(k, 'ofis', 'config.json')) && fs.existsSync(path.join(k, 'config.json'))
+    && fs.existsSync(path.join(path.dirname(k), 'ofis', 'config.json')) && path.basename(k).toLowerCase() === 'ofis') return path.dirname(k);
+  return k;
 }
 
 async function isyeriHazirla() {
@@ -150,7 +170,13 @@ ipcMain.handle('masaustu:isyeriAc', () => shell.openPath(ayar.isyeri));
 ipcMain.handle('masaustu:isyeriDegistir', async () => {
   const r = await dialog.showOpenDialog(pencere, { title: 'Yeni çalışma klasörü', properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled) return false;
-  ayar.isyeri = r.filePaths[0]; ayarYaz(ayar);
+  const secilen = isyeriDuzelt(r.filePaths[0]);
+  if (!fs.existsSync(path.join(secilen, 'ofis', 'config.json')) && fs.readdirSync(secilen).length > 0) {
+    const { response } = await dialog.showMessageBox(pencere, { type: 'warning', buttons: ['Vazgeç', 'Bu klasöre yeni ofis kur'], defaultId: 0, cancelId: 0,
+      message: 'Bu klasörde kayıtlı bir ofis yok.', detail: `${secilen}\n\nDaha önce kullandığınız ofisi arıyorsanız, içinde "ofis" klasörü bulunan üst klasörü seçin.` });
+    if (response === 0) return false;
+  }
+  ayar.isyeri = secilen; ayarYaz(ayar);
   cikiliyor = true; app.relaunch(); app.exit(0); return true;
 });
 ipcMain.handle('masaustu:acilis', (_e, acik) => { app.setLoginItemSettings({ openAtLogin: !!acik, args: ['--gizli'] }); tepsiMenusu(); return true; });

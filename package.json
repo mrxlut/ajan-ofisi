@@ -1,6 +1,6 @@
 {
   "name": "ajan-ofisi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Claude Code ajanlarının çalıştığı 2D/3D reklam ajansı ofisi",
   "type": "module",
@@ -9,9 +9,9 @@
     "start": "node server.js",
     "paketle": "node scripts/paketle.js",
     "sablon": "node scripts/sablon.js",
-    "masaustu": "node scripts/sablon.js && electron .",
-    "dagit": "node scripts/sablon.js && electron-builder --win --publish never",
-    "yayinla": "node scripts/sablon.js && electron-builder --win --publish always"
+    "masaustu": "node scripts/sablon.js && node scripts/vendor.js && electron .",
+    "dagit": "node scripts/sablon.js && node scripts/vendor.js && electron-builder --win --publish never",
+    "yayinla": "node scripts/sablon.js && node scripts/vendor.js && electron-builder --win --publish always"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -40,10 +40,7 @@
       "public/**",
       "masaustu/**",
       "package.json",
-      "!node_modules/three/{src,editor,docs,manual,files,examples/fonts,examples/textures,examples/models,examples/screenshots}/**",
-      "!node_modules/three/build/three.cjs",
-      "!node_modules/three/build/three.webgpu*",
-      "!node_modules/three/build/three.tsl*"
+      "!node_modules/three/**"
     ],
     "extraResources": [
       {
