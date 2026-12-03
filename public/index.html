@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajan Ofisi</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="ust">
+  <div class="logo"><span class="yildiz">★</span> <b id="markaAd">Ajan Ofisi</b> <span class="soluk">· Ajan Ofisi</span></div>
+  <div class="ust-orta">
+    <span id="saat" class="saat">--:--</span>
+    <span id="claudeDurum" class="cip" title="">Claude…</span>
+    <span id="mcpDurum" class="cip" title="">Bağlantılar…</span>
+    <span id="mailDurum" class="cip">E-posta…</span>
+  </div>
+  <div class="ust-sag">
+    <button id="guncelCip" class="cip iyi" hidden title="Ayarlar → Güncellemeler">⬆ Güncelleme var</button>
+    <div class="gorunum"><button id="g2d" class="aktif">2D</button><button id="g3d" title="Fareyle döndür, tekerlekle yakınlaş, sağ tıkla gez">3D</button></div>
+    <button id="ayarlarBtn" class="btn">⚙ Ayarlar</button>
+  </div>
+</header>
+
+<main class="ana">
+  <section class="sahne-kap">
+    <div id="sahne" class="sahne">
+      <canvas id="ofis" width="320" height="180"></canvas>
+      <div id="katman" class="katman"></div>
+    </div>
+    <div id="sahne3d" class="sahne sahne3d" hidden>
+      <div class="yukleniyor">3D ofis yükleniyor…</div>
+      <div class="ipucu3d">Sol tık: döndür · Sağ tık / oklar: gez · Tekerlek: yakınlaş · Ajana tıkla: konuş <button id="sifirla3d">Genel görünüm</button></div>
+    </div>
+    <div class="ipucu">Bir masaya tıklayın: ajanla konuşun, raporlarını okuyun, elle çalıştırın.</div>
+  </section>
+
+  <aside id="panel" class="panel"></aside>
+</main>
+
+<dialog id="ayarlar" class="modal">
+  <form method="dialog" id="ayarForm">
+    <h2>Ayarlar</h2>
+    <fieldset id="guncellemeAlani" hidden>
+      <legend>Güncellemeler</legend>
+      <div class="guncel-satir"><b id="gSurum">Sürüm —</b><span id="gDurum" class="soluk"></span></div>
+      <div id="gIlerleme" class="ilerleme" hidden><i></i></div>
+      <pre id="gNotlar" class="gnotlar" hidden></pre>
+      <div class="guncel-dugmeler">
+        <button type="button" id="gDenetle" class="btn">Güncellemeleri denetle</button>
+        <button type="button" id="gIndir" class="btn ana-btn" hidden>Güncellemeyi indir</button>
+        <button type="button" id="gKur" class="btn ana-btn" hidden>Yeniden başlat ve kur</button>
+      </div>
+      <label class="satir"><input type="checkbox" id="gOtomatik"> Yeni sürümleri otomatik indir (kapatınca kurulur)</label>
+      <label class="satir"><input type="checkbox" id="gAcilis"> Windows açılınca arka planda başlat</label>
+      <p class="yardim">Çalışma klasörü: <code id="gIsyeri">—</code> <button type="button" id="gIsyeriAc" class="btn kucuk">Aç</button>
+        <button type="button" id="gIsyeriDegistir" class="btn kucuk">Değiştir</button><br>
+        Ayarlar, şifreler, raporlar, sohbetler ve videolar bu klasörde durur; güncellemeler onlara dokunmaz.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Marka</legend>
+      <label>Marka adı <input name="markaAd" required></label>
+      <label>Web sitesi <input name="markaSite"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Günlük e-posta</legend>
+      <label class="satir"><input type="checkbox" name="mailAktif"> Raporcu çalışınca günlük raporu e-postayla gönder</label>
+      <label>Sağlayıcı
+        <select name="saglayici">
+          <option value="gmail">Gmail (ücretsiz · uygulama şifresi)</option>
+          <option value="resend">Resend (ücretsiz katman · API anahtarı)</option>
+        </select>
+      </label>
+      <label>Raporun gideceği adres <input name="alici" type="email" placeholder="siz@ornek.com"></label>
+      <div data-saglayici="gmail">
+        <label>Gönderen Gmail adresi <input name="gonderen" type="email" placeholder="hesabiniz@gmail.com"></label>
+        <label>Gmail uygulama şifresi <input name="gmailSifre" type="password" autocomplete="off" placeholder="16 haneli şifre"></label>
+        <p class="yardim">Google hesabı → Güvenlik → 2 adımlı doğrulamayı açın → "Uygulama şifreleri" → yeni şifre oluşturun.
+          Şifre sadece bu bilgisayarda <code>ofis/.env</code> dosyasında saklanır. Günde 500 e-postaya kadar ücretsiz.</p>
+      </div>
+      <div data-saglayici="resend">
+        <label>Gönderen (boş bırakılabilir) <input name="gonderenResend" placeholder="Ajan Ofisi &lt;onboarding@resend.dev&gt;"></label>
+        <label>Resend API anahtarı <input name="resendKey" type="password" autocomplete="off" placeholder="re_..."></label>
+        <p class="yardim">resend.com'da ücretsiz hesap açın (ayda 3.000 e-posta). Kendi alan adınızı doğrulamazsanız sadece
+          Resend hesabınızın e-posta adresine gönderebilirsiniz.</p>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Çalışma saatleri <span class="soluk">(virgülle: 08:00, 17:00)</span></legend>
+      <div id="programAlanlari" class="program"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Gelişmiş</legend>
+      <label>Ses modeli Python yolu (VoxCPM2 + Whisper) <input name="sesPython"></label>
+      <label>Claude Code yolu (boş = otomatik bul) <input name="claudePath"></label>
+    </fieldset>
+    <div class="modal-alt">
+      <span id="ayarMesaj" class="soluk"></span>
+      <button type="button" id="yenileBtn" class="btn">Bağlantıları yenile</button>
+      <button type="button" id="testMailBtn" class="btn">Test e-postası</button>
+      <button type="button" id="kapatBtn" class="btn">Kapat</button>
+      <button type="submit" class="btn ana-btn">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/sablon/
+data/
+.env
+# Kişisel ayarlar (marka, hesap kimlikleri) depoya girmez
+config.json
