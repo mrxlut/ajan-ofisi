@@ -210,14 +210,13 @@ kutu('su_sebili', (0.38, 0.38, 1.0), (-6.5, 3.5, 0.5), M['cerceve'], pah=0.03)
 silindir('su_bidon', 0.17, 0.42, (-6.5, 3.5, 1.21), M['su'])
 
 # dinlenme köşesi
-kutu('kanepe_oturak', (2.2, 0.9, 0.42), (-4.8, -3.9, 0.21), M['kanepe'], pah=0.06)
-kutu('kanepe_sirt', (2.2, 0.25, 0.55), (-4.8, -4.45, 0.62), M['kanepe2'], pah=0.08)
-for dx in (-1.15, 1.15): kutu(f'kanepe_kol{dx}', (0.22, 0.9, 0.6), (-4.8 + dx, -3.9, 0.3), M['kanepe2'], pah=0.08)
-silindir('sehpa', 0.45, 0.05, (-4.8, -2.8, 0.42), M['masa'])
-silindir('sehpa_ayak', 0.05, 0.4, (-4.8, -2.8, 0.2), M['masa_ayak'])
-silindir('lambader_ayak', 0.04, 1.6, (-6.4, -3.2, 0.8), M['masa_ayak'])
-silindir('lambader_tabla', 0.18, 0.03, (-6.4, -3.2, 0.015), M['masa_ayak'])
-silindir('lambader_bas', 0.22, 0.3, (-6.4, -3.2, 1.65), M['lamba'], kenar=20)
+# dinlenme köşesi: sol duvar boyunca, odaya bakan kanepe
+kutu('kanepe_oturak', (0.9, 2.2, 0.42), (-6.25, -2.6, 0.21), M['kanepe'], pah=0.06)
+kutu('kanepe_sirt', (0.25, 2.2, 0.55), (-6.8, -2.6, 0.62), M['kanepe2'], pah=0.08)
+for dy in (-1.15, 1.15): kutu(f'kanepe_kol{dy}', (0.9, 0.22, 0.6), (-6.25, -2.6 + dy, 0.3), M['kanepe2'], pah=0.08)
+silindir('lambader_ayak', 0.04, 1.6, (-6.5, -0.7, 0.8), M['masa_ayak'])
+silindir('lambader_tabla', 0.18, 0.03, (-6.5, -0.7, 0.015), M['masa_ayak'])
+silindir('lambader_bas', 0.22, 0.3, (-6.5, -0.7, 1.65), M['lamba'], kenar=20)
 
 # müdür halısı
 kutu('hali', (5.0, 3.4, 0.015), (0, 3.25, 0.008), M['hali'])
@@ -303,6 +302,13 @@ def istasyon(aid, konum, yon, mudur=False):
     if aid == 'meta-reklam':
         kesik_kure(f'sapka_{aid}', 0.3, (0, 0.04, 1.31), mat('sapka', '#1d4ed8', 0.7), bas, kosul=lambda c: c.z < 0.05)
         kutu(f'sapka_siper_{aid}', (0.3, 0.2, 0.02), (0, -0.25, 1.36), mat('sapka', '#1d4ed8', 0.7), bas, pah=0.008)
+    if aid == 'planlayici':
+        # masada duran takvim ve kulağında kalem
+        kutu(f'takvim_{aid}', (0.26, 0.04, 0.22), (-w / 2 + 0.3, -0.8, 0.86), M['kagit'], kok, rot=(math.radians(-12), 0, 0), pah=0.005)
+        kutu(f'takvim_bant_{aid}', (0.27, 0.05, 0.05), (-w / 2 + 0.3, -0.79, 0.96), M['kitap1'], kok, rot=(math.radians(-12), 0, 0))
+        for i in range(3):
+            for j in range(4): kutu(f'takvim_gun_{aid}{i}{j}', (0.035, 0.01, 0.03), (-w / 2 + 0.21 + j * 0.06, -0.825, 0.9 - i * 0.045), M['kitap2' if (i + j) % 5 else 'kitap1'], kok, rot=(math.radians(-12), 0, 0))
+        cubuk(f'kalem_{aid}', (0.27, 0.0, 1.33), (0.3, -0.12, 1.3), 0.012, M['kitap3'], bas)
     if aid == 'raporcu':
         kesik_kure(f'topuz_{aid}', 0.1, (0, 0.24, 1.42), sm, bas, kosul=lambda c: False)
     # kollar: omuz -> dirsek -> el (eller klavyede)
@@ -322,8 +328,9 @@ YERLER = {
     'kreatif': ((-4.2, -0.3, 0), 0.0, False),
     'meta-reklam': ((0, -0.3, 0), 0.0, False),
     'tiktok-reklam': ((4.2, -0.3, 0), 0.0, False),
-    'analitik': ((-2.1, -3.2, 0), 0.0, False),
-    'raporcu': ((2.1, -3.2, 0), 0.0, False),
+    'analitik': ((-4.2, -3.2, 0), 0.0, False),
+    'planlayici': ((0, -3.2, 0), 0.0, False),
+    'raporcu': ((4.2, -3.2, 0), 0.0, False),
 }
 for aid, (konum, yon, mudur) in YERLER.items():
     istasyon(aid, konum, yon, mudur)

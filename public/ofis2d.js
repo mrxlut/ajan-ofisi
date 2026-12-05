@@ -5,8 +5,9 @@ export const MASALAR = {
   'kreatif':       { x: 62,  y: 110 },
   'meta-reklam':   { x: 160, y: 112 },
   'tiktok-reklam': { x: 258, y: 110 },
-  'analitik':      { x: 111, y: 154 },
-  'raporcu':       { x: 209, y: 154 },
+  'analitik':      { x: 62,  y: 154 },
+  'planlayici':    { x: 160, y: 154 },
+  'raporcu':       { x: 258, y: 154 },
 };
 
 const r = (c, x, y, w, h, renk) => { c.fillStyle = renk; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -137,6 +138,7 @@ function masa(c, id, a, t, durum, secili) {
     if (!geceMi()) { const b = (t / 350 | 0) % 3; r(c, cx + g - 7 + (b % 2), cy - 6 - b, 1, 1, '#e5e7eb99'); }
   }
   if (m.buyuk) { r(c, cx + 16, cy - 5, 8, 5, '#f8fafc'); r(c, cx + 17, cy - 4, 6, 1, '#94a3b8'); r(c, cx - 26, cy - 6, 5, 6, '#22c55e'); }
+  if (id === 'planlayici') { r(c, cx - g + 3, cy - 6, 7, 6, '#f8fafc'); r(c, cx - g + 3, cy - 6, 7, 2, '#ef4444'); r(c, cx - g + 5, cy - 3, 1, 1, '#0ea5e9'); r(c, cx - g + 7, cy - 2, 1, 1, '#0ea5e9'); }
   if (id === 'kreatif') { r(c, cx + 14, cy - 2, 5, 2, '#f472b6'); r(c, cx + 15, cy - 3, 1, 1, '#fde68a'); }
 }
 

@@ -144,3 +144,76 @@ legend{padding:0 6px;color:#c4b5fd}
 .btn.kucuk{padding:2px 8px;font-size:11px}
 #guncelCip{cursor:pointer;border:0}
 #guncelCip[hidden],#guncellemeAlani[hidden]{display:none}
+
+/* ---------- onaylar ---------- */
+.link{background:none;border:0;padding:0;color:#c4b5fd;cursor:pointer;font-size:12px;text-decoration:underline;text-transform:none;letter-spacing:0}
+.kucuk-yazi{font-size:11px}
+.onay-cip{border-color:#f59e0b;color:#fde68a;background:#3a2a0a;cursor:pointer;animation:nabiz 1.4s infinite}
+.onay-alan:not(:empty){padding:10px 14px 0;border-top:1px solid var(--cizgi);max-height:46%;overflow:auto}
+.onay-alan.genel:not(:empty){padding:0;border:0;max-height:none}
+.onay-kart{border:1px solid #f59e0b88;background:#2a2112;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ok-bas{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ok-ozet{white-space:pre-wrap;font:12px/1.45 var(--font);background:#0004;border-radius:8px;padding:8px;margin:8px 0;max-height:160px;overflow:auto}
+.ok-girdi{white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto;background:#0004;padding:6px;border-radius:6px}
+.onay-kart details{font-size:12px;color:var(--soluk);margin-bottom:6px}
+.ok-not{width:100%;background:var(--bg);border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;font-size:12px;margin-bottom:8px}
+.ok-dugmeler{display:flex;gap:6px;flex-wrap:wrap}
+.ok-dugmeler .btn{padding:5px 10px;font-size:12px}
+.red-btn{border-color:#ef444477;color:#fca5a5}
+
+/* ---------- ajan konuşma penceresi ---------- */
+.ana{position:relative}
+.konusma-pencere{position:absolute;left:24px;bottom:24px;width:min(430px,calc(100% - 500px));min-width:300px;max-height:62%;display:flex;flex-direction:column;
+  background:var(--kart);border:1px solid var(--mor);border-radius:14px;box-shadow:0 18px 50px #000a;z-index:20}
+.konusma-pencere.kucuk .kp-govde,.konusma-pencere.kucuk .kp-alt{display:none}
+.kp-bas{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--cizgi);font-weight:600;cursor:default;user-select:none}
+.kp-bas #kpBaslik{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.kp-dugme button{background:none;border:0;color:var(--soluk);font-size:17px;cursor:pointer;padding:0 6px}
+.kp-dugme button:hover{color:var(--yazi)}
+.kp-govde{overflow:auto;padding:12px;flex:1;min-height:0}
+.kp-mesaj{margin-bottom:10px;display:flex;flex-direction:column}
+.kp-mesaj .kim{font-size:11px;color:var(--soluk);margin-bottom:3px;display:flex;gap:5px;align-items:center}
+.kp-mesaj .icerik{padding:8px 11px;border-radius:12px;background:var(--kart2);font-size:13px;overflow-wrap:anywhere}
+.kp-mesaj.soran{align-items:flex-end}.kp-mesaj.soran .icerik{background:#2b2550;max-width:90%}
+.kp-alt{padding:8px 12px;border-top:1px solid var(--cizgi);font-size:12px;color:var(--soluk);display:flex;gap:6px;align-items:center}
+.yaziyor-nokta{width:7px;height:7px;border-radius:50%;background:var(--yesil);animation:nabiz 1s infinite;flex-shrink:0}
+.konusma-satir{padding:8px 10px;border:1px solid var(--cizgi);border-radius:10px;margin-bottom:7px;cursor:pointer;font-size:13px}
+.konusma-satir:hover{border-color:var(--mor)}
+.konusma-satir .nokta{display:inline-block;width:8px;height:8px;margin-right:4px}
+.konusma-satir .alt{font-size:12px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.bag-cizgi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bag-cizgi line{stroke-width:1.2;stroke-dasharray:3 2;animation:akis .8s linear infinite;opacity:.9}
+@keyframes akis{to{stroke-dashoffset:-5}}
+
+/* ---------- takvim ---------- */
+.modal.genis{width:min(900px,96vw);padding:18px 22px;max-height:90vh;overflow:auto}
+.takvim-bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.takvim-bas h2{margin:0;flex:1}
+.takvim-arac{display:flex;gap:8px;align-items:center}
+.takvim-arac select{background:var(--bg);border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px}
+.tk-ekle{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tk-ekle input,.tk-ekle select{background:var(--bg);border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px}
+.tk-ekle input[name=baslik]{flex:1;min-width:200px}
+.tk-gun{margin-bottom:14px}
+.tk-gun-ad{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soluk);margin-bottom:6px}
+.tk-gun.bugun .tk-gun-ad{color:#c4b5fd}
+.tk-oge{border:1px solid var(--cizgi);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:var(--kart2)}
+.tk-satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk-saat{font-family:var(--piksel);font-size:13px;min-width:44px}
+.tk-plat{display:inline-flex;gap:3px}
+.tk-plat i{font:700 10px/1 var(--font);font-style:normal;padding:3px 5px;border-radius:5px;background:#334155}
+.tk-plat .p-instagram{background:#be185d}.tk-plat .p-facebook{background:#1d4ed8}.tk-plat .p-tiktok{background:#0f172a;border:1px solid #22d3ee88}
+.tk-satir .tk-ad{flex:1;min-width:140px}
+.tk-durum-sec{margin-left:auto;background:var(--bg);border:1px solid var(--cizgi);border-radius:7px;padding:3px 6px;font-size:12px}
+.tk-oge details{font-size:12px;margin-top:6px;color:var(--soluk)}
+.tk-metin{color:var(--yazi);background:#0003;border-radius:8px;padding:8px;margin-top:4px}
+.tk-gorsel .onizleme{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.tk-not{font-size:12px;margin-top:6px}
+.tk-kim{font-size:11px;margin-top:4px;text-align:right}
+.tk-mini{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--cizgi);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:13px}
+.tk-mini:hover{border-color:var(--mor)}
+.tk-mini .tk-tarih{font-size:12px;color:var(--soluk);min-width:70px}
+.tk-mini .tk-ad{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-durum,.tk-durum-sec{color:var(--soluk)}
+.d-onay-bekliyor{color:#fcd34d!important}.d-onaylandi{color:#86efac!important}.d-planlandi{color:#7dd3fc!important}.d-yayinlandi{color:#a7f3d0!important}.d-fikir{color:#a5b4fc!important}
+.tk-durum{font-size:11px;white-space:nowrap}

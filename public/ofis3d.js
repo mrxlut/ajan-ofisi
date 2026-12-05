@@ -33,7 +33,7 @@ export async function ofis3dKur(kap, { secildi }) {
   gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.bias = -0.0004; gunes.shadow.normalBias = 0.02;
   Object.assign(gunes.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
   sahne.add(gunes);
-  const lambaIsik = new THREE.PointLight(0xffd59a, 0, 9, 1.6); lambaIsik.position.set(-6.4, 1.6, 3.2); sahne.add(lambaIsik);
+  const lambaIsik = new THREE.PointLight(0xffd59a, 0, 9, 1.6); lambaIsik.position.set(-6.5, 1.6, 0.7); sahne.add(lambaIsik);
 
   const gltf = await new GLTFLoader().loadAsync('/3d/ofis.glb');
   const ofis = gltf.scene; sahne.add(ofis);
@@ -164,9 +164,29 @@ export async function ofis3dKur(kap, { secildi }) {
       s.balon.className = sinif; s.balon.textContent = metin; s.balon.style.display = metin ? '' : 'none';
       s.halka.visible = a.id === secili; s.halka.material.color.set(s.renk);
     }
+    baglarGuncelle(liste);
     if (marka) {
       const n = liste.filter(a => a.durum === 'calisiyor').length;
       panoCiz(marka, n ? `${n} ajan çalışıyor` : 'Ofis sakin');
+    }
+  }
+
+  // konuşan ajanlar arasında yay çizgisi
+  const baglar = new Map(); // 'a|b' -> { cizgi, malz }
+  function baglarGuncelle(liste) {
+    const istenen = new Set(liste.filter(a => a.konusuyor && ist[a.id] && ist[a.konusuyor]).map(a => [a.id, a.konusuyor].sort().join('|')));
+    for (const [k, b] of baglar) if (!istenen.has(k)) { sahne.remove(b.cizgi); b.cizgi.geometry.dispose(); b.malz.dispose(); baglar.delete(k); }
+    for (const k of istenen) {
+      if (baglar.has(k)) continue;
+      const [x, y] = k.split('|'); const p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
+      ist[x].kok.getWorldPosition(p1); ist[y].kok.getWorldPosition(p2);
+      p1.y = p2.y = 1.9;
+      const orta = p1.clone().add(p2).multiplyScalar(0.5); orta.y += 1.2 + p1.distanceTo(p2) * 0.12;
+      const egri = new THREE.QuadraticBezierCurve3(p1, orta, p2);
+      const geo = new THREE.BufferGeometry().setFromPoints(egri.getPoints(48));
+      const malz = new THREE.LineDashedMaterial({ color: ist[x].renk || '#8b5cf6', dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.95 });
+      const cizgi = new THREE.Line(geo, malz); cizgi.computeLineDistances(); sahne.add(cizgi);
+      baglar.set(k, { cizgi, malz });
     }
   }
 
@@ -230,6 +250,7 @@ export async function ofis3dKur(kap, { secildi }) {
       }
       if (s.buhar) { s.buhar.visible = calis; s.buhar.position.y = s.buharY + (tt * 0.15) % 0.08; }
     }
+    for (const b of baglar.values()) b.malz.opacity = 0.6 + Math.sin(t * 4) * 0.35;
     // saat
     const n = new Date();
     if (akrep) akrep.rotation.z = -((n.getHours() % 12) + n.getMinutes() / 60) / 12 * Math.PI * 2;

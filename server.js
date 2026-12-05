@@ -6,7 +6,9 @@ import { exec } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { OFIS, KOK, DATA, olaylar, ayarlariOku, ayarlariYaz, envOku, envYaz, guvenliYol } from './lib/core.js';
 import { claudeBul, claudeYol, claudeHata, mcpKesfet, mcpSunuculari } from './lib/claude.js';
-import { ozet, sor, sohbet, yeniSohbet, raporlar, kuyrugaEkle, zamanlayiciBaslat, gunlukListe, kaydet } from './lib/ofis.js';
+import { ozet, sor, sohbet, yeniSohbet, raporlar, kuyrugaEkle, zamanlayiciBaslat, gunlukListe, kaydet,
+  ofisBaglanti, calismalar, ajanaSor, konusmalar, konusma } from './lib/ofis.js';
+import { izinKarar, karar, onaylar, takvimOku, takvimTumu, takvimKaydet, takvimSil } from './lib/etkilesim.js';
 import { mailGonder, mailHtml } from './lib/mailer.js';
 import { mdHtml } from './lib/markdown.js';
 
@@ -60,6 +62,7 @@ function genelDurum() {
   };
 }
 
+let m0;
 const sunucu = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'); const yol = decodeURIComponent(url.pathname);
   try {
@@ -67,7 +70,7 @@ const sunucu = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       const yaz = (ad, v) => res.write(`event: ${ad}\ndata: ${JSON.stringify(v)}\n\n`);
       yaz('durum', ozet());
-      const dinleyiciler = ['durum', 'gunluk', 'sohbet'].map(ad => [ad, v => yaz(ad, v)]);
+      const dinleyiciler = ['durum', 'gunluk', 'sohbet', 'onay', 'konusma', 'takvim'].map(ad => [ad, v => yaz(ad, v)]);
       for (const [ad, f] of dinleyiciler) olaylar.on(ad, f);
       const nabiz = setInterval(() => res.write(': nabiz\n\n'), 25_000);
       req.on('close', () => { clearInterval(nabiz); for (const [ad, f] of dinleyiciler) olaylar.off(ad, f); });
@@ -77,6 +80,36 @@ const sunucu = http.createServer(async (req, res) => {
     if (yol === '/api/gunluk') return json(res, 200, gunlukListe());
     if (yol === '/api/ciktilar') return json(res, 200, ciktilar());
     if (yol === '/api/yenile' && req.method === 'POST') { claudeBul(); await mcpKesfet(); return json(res, 200, genelDurum()); }
+
+    // ---------- ofis MCP sunucusunun iç uçları (sadece jetonla) ----------
+    if (yol.startsWith('/api/ic/')) {
+      if (req.headers['x-ofis-jeton'] !== ofisBaglanti.jeton) return json(res, 403, { hata: 'Yetkisiz' });
+      const calisma = calismalar.get(req.headers['x-ofis-calisma']);
+      if (!calisma) return json(res, 400, { hata: 'Çalışma bulunamadı' });
+      const g = req.method === 'POST' ? await govde(req) : {};
+      if (yol === '/api/ic/izin') return json(res, 200, await izinKarar(calisma, g.arac, g.girdi));
+      if (yol === '/api/ic/sor') return json(res, 200, { cevap: await ajanaSor(calisma.id, g.ajan, g.mesaj) });
+      if (yol === '/api/ic/takvim' && req.method === 'GET') return json(res, 200, { ogeler: takvimOku({ baslangic: url.searchParams.get('baslangic'), bitis: url.searchParams.get('bitis') }) });
+      if (yol === '/api/ic/takvim') return json(res, 200, { kaydedilen: takvimKaydet(g.ogeler, calisma.ajanAd) });
+      if (yol === '/api/ic/takvim-sil') return json(res, 200, takvimSil(g.id, calisma.ajanAd));
+      if (yol === '/api/ic/eposta') {
+        await mailGonder({ konu: g.konu, alici: g.alici, metin: g.metin, html: mailHtml(g.konu, [{ md: g.metin, renk: '#8b5cf6' }]) });
+        kaydet(calisma.ajan, `E-posta gönderildi → ${g.alici || 'rapor adresi'}: ${g.konu}`);
+        return json(res, 200, { sonuc: 'E-posta gönderildi.' });
+      }
+      return json(res, 404, { hata: 'Yok' });
+    }
+
+    // ---------- onaylar, konuşmalar, takvim ----------
+    if (yol === '/api/onaylar') return json(res, 200, onaylar());
+    if ((m0 = yol.match(/^\/api\/onay\/([\w-]+)$/)) && req.method === 'POST') {
+      const g = await govde(req);
+      return json(res, karar(m0[1], ['onay', 'hep', 'red'].includes(g.karar) ? g.karar : 'red', g.not) ? 200 : 404, { tamam: true });
+    }
+    if (yol === '/api/konusmalar') return json(res, 200, konusmalar());
+    if ((m0 = yol.match(/^\/api\/konusma\/([\w-]+)$/))) return json(res, 200, konusma(m0[1]) || { hata: 'Yok' });
+    if (yol === '/api/takvim' && req.method === 'GET') return json(res, 200, takvimTumu());
+    if (yol === '/api/takvim' && req.method === 'POST') { const g = await govde(req); return json(res, 200, { kaydedilen: takvimKaydet(g.ogeler, 'Sen') }); }
 
     let m;
     if ((m = yol.match(/^\/api\/ajan\/([\w-]+)\/(calistir|sor|sohbet|yeni-sohbet|raporlar)$/))) {
@@ -154,6 +187,7 @@ export function sunucuBaslat({ tarayici = true, port } = {}) {
     sunucu.once('error', red);
     sunucu.listen(PORT, '127.0.0.1', async () => {
       const adres = `http://localhost:${PORT}`;
+      ofisBaglanti.url = `http://127.0.0.1:${PORT}`;
       console.log(`
   Ajan Ofisi açık: ${adres}
   Çalışma klasörü: ${KOK}
@@ -161,7 +195,7 @@ export function sunucuBaslat({ tarayici = true, port } = {}) {
   Kapatmak için bu pencereyi kapatın.
 `);
       if (tarayici) exec(process.platform === 'win32' ? `start "" ${adres}` : `open ${adres}`);
-      zamanlayiciBaslat();
+      if (!process.env.OFIS_ZAMANLAYICI_YOK) zamanlayiciBaslat(); // test sunucusunda kapatılabilir
       ok({ adres, port: PORT });
       await mcpKesfet();
       console.log(`  MCP bağlantıları: ${mcpSunuculari.map(m => m.ad).join(', ') || 'bulunamadı'}`);

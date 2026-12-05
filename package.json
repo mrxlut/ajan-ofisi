@@ -1,6 +1,6 @@
 {
   "name": "ajan-ofisi",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Claude Code ajanlarının çalıştığı 2D/3D reklam ajansı ofisi",
   "type": "module",
@@ -41,6 +41,9 @@
       "masaustu/**",
       "package.json",
       "!node_modules/three/**"
+    ],
+    "asarUnpack": [
+      "lib/mcp-ofis.js"
     ],
     "extraResources": [
       {

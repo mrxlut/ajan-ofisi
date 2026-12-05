@@ -16,7 +16,10 @@
     <span id="mailDurum" class="cip">E-posta…</span>
   </div>
   <div class="ust-sag">
+    <button id="onayCip" class="cip onay-cip" hidden title="Bekleyen onaylar">● 0 onay bekliyor</button>
     <button id="guncelCip" class="cip iyi" hidden title="Ayarlar → Güncellemeler">⬆ Güncelleme var</button>
+    <button id="takvimBtn" class="btn" title="Pazarlama takvimi">📅 Takvim</button>
+    <button id="mudureSorBtn" class="btn ana-btn" title="Müdürle konuş (Ctrl+M)">💬 Müdüre sor</button>
     <div class="gorunum"><button id="g2d" class="aktif">2D</button><button id="g3d" title="Fareyle döndür, tekerlekle yakınlaş, sağ tıkla gez">3D</button></div>
     <button id="ayarlarBtn" class="btn">⚙ Ayarlar</button>
   </div>
@@ -36,7 +39,33 @@
   </section>
 
   <aside id="panel" class="panel"></aside>
+
+  <div id="konusmaPencere" class="konusma-pencere" hidden>
+    <div class="kp-bas"><span id="kpBaslik">Ajan konuşması</span>
+      <span class="kp-dugme"><button id="kpKucult" title="Küçült">–</button><button id="kpKapat" title="Kapat">×</button></span></div>
+    <div id="kpGovde" class="kp-govde"></div>
+    <div id="kpAlt" class="kp-alt"></div>
+  </div>
 </main>
+
+<dialog id="takvimDlg" class="modal genis">
+  <div class="takvim-bas">
+    <h2>Pazarlama takvimi</h2>
+    <div class="takvim-arac">
+      <select id="tkAralik">
+        <option value="14">Önümüzdeki 2 hafta</option>
+        <option value="31" selected>Önümüzdeki 1 ay</option>
+        <option value="92">Önümüzdeki 3 ay</option>
+        <option value="gecmis">Geçmiş 30 gün</option>
+      </select>
+      <button type="button" id="tkPlanla" class="btn ana-btn">Planlayıcı'ya planlat</button>
+      <button type="button" id="tkKapat" class="btn">Kapat</button>
+    </div>
+  </div>
+  <p class="yardim">Takvim ofisin kendi planıdır; buraya yazmak hiçbir hesapta paylaşım yapmaz. Onayladığınız öğeleri Planlayıcı, sizin
+    onay kartınızla Metricool'a zamanlar.</p>
+  <div id="tkGovde" class="takvim-govde"></div>
+</dialog>
 
 <dialog id="ayarlar" class="modal">
   <form method="dialog" id="ayarForm">

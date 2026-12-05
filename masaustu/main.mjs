@@ -208,6 +208,13 @@ app.whenReady().then(async () => {
     else if (/^Bitti/.test(o.metin)) bildir(`${adlar[o.ajan] || o.ajan} işini bitirdi`, 'Raporu ofiste okuyabilirsiniz.');
     else if (/E-posta gönderildi/.test(o.metin)) bildir('Günlük rapor gönderildi', o.metin);
   });
+  // Onay istekleri: pencere odakta olsa bile bildir (ajan cevap bekliyor)
+  olaylar.on('onay', o => {
+    if (o.tur !== 'yeni') return;
+    const k = o.kart;
+    bildir(`Onay bekleniyor: ${k.ajanAd}${k.ustAd ? ` (${k.ustAd} adına)` : ''}`, String(k.ozet || '').slice(0, 180));
+    if (!pencere?.isFocused()) pencere?.flashFrame(true);
+  });
 
   tepsi = new Tray(nativeImage.createFromPath(SIMGE).resize({ width: 16, height: 16 }));
   tepsi.setToolTip('Ajan Ofisi'); tepsi.on('click', pencereAc); tepsiMenusu();
